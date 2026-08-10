@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EHR Build Kit · 8 Plug-and-Play Examples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base:#0b1826;      /* deep clinical slate */
+    --base-2:#0f2033;
+    --panel:#122a41;     /* raised panel */
+    --panel-2:#16324c;
+    --line:#22415f;
+    --ink:#eaf3f8;       /* paper */
+    --muted:#8fb0c7;
+    --teal:#2ec4b6;
+    --mint:#7de3d0;
+    --gold:#e5b840;
+    --navy:#0f2a47;
+    --red:#ff6b6b;
+    --violet:#b794f6;
+    --code-bg:#081521;
+    --radius:14px;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--base);color:var(--ink);font-family:var(--body);
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 85% -5%, rgba(46,196,182,.10), transparent 60%),
+      radial-gradient(900px 500px at 5% 10%, rgba(229,184,64,.07), transparent 55%);
+  }
+  ::selection{background:var(--gold);color:var(--navy)}
+  a{color:var(--mint);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);
+    background:rgba(11,24,38,.82);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:16px;height:58px}
+  .brand{font-family:var(--mono);font-weight:700;letter-spacing:.02em;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:9px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(46,196,182,.18);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .topbar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .topbar nav a{font-family:var(--mono);font-size:12px;color:var(--muted);padding:6px 10px;border-radius:8px}
+  .topbar nav a:hover{color:var(--ink);background:var(--panel)}
+
+  /* ---------- hero ---------- */
+  header.hero{padding:70px 0 40px;position:relative;overflow:hidden}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,6vw,60px);line-height:1.02;margin:16px 0 0;letter-spacing:-.02em}
+  h1 .hl{color:var(--teal)}
+  .lede{font-size:18px;color:var(--muted);max-width:620px;margin:20px 0 0}
+  .hero-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .hero-meta b{color:var(--ink);font-weight:600}
+
+  /* heartbeat monitor line */
+  .ecg{margin-top:34px;height:60px;width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:var(--base-2);border-radius:10px;overflow:hidden;position:relative}
+  .ecg svg{position:absolute;inset:0;width:200%;height:100%;animation:scan 6s linear infinite}
+  @keyframes scan{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- section titles ---------- */
+  .kit-head{margin:54px 0 8px;display:flex;align-items:baseline;gap:14px}
+  .kit-head h2{font-family:var(--display);font-size:26px;margin:0;font-weight:600;letter-spacing:-.01em}
+  .kit-head .tag{font-family:var(--mono);font-size:11px;color:var(--navy);background:var(--gold);padding:3px 8px;border-radius:20px;font-weight:700}
+  .kit-sub{color:var(--muted);margin:0 0 26px;max-width:760px}
+
+  /* ---------- module card ---------- */
+  .module{background:linear-gradient(180deg,var(--panel),var(--base-2));border:1px solid var(--line);
+    border-radius:var(--radius);margin:26px 0;overflow:hidden;scroll-margin-top:72px;
+    box-shadow:0 18px 40px -30px rgba(0,0,0,.9)}
+  .m-head{display:flex;align-items:flex-start;gap:16px;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+  .m-num{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--base);background:var(--teal);
+    min-width:46px;height:46px;border-radius:11px;display:grid;place-items:center;letter-spacing:.02em}
+  .m-num.gold{background:var(--gold)} .m-num.mint{background:var(--mint)} .m-num.violet{background:var(--violet)}
+  .m-title{flex:1}
+  .m-title h3{font-family:var(--display);font-size:19px;margin:2px 0 4px;font-weight:600}
+  .m-title p{margin:0;color:var(--muted);font-size:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--mint);
+    border:1px solid var(--line);background:var(--base);padding:3px 8px;border-radius:6px}
+  .chip.map{color:var(--gold);border-color:rgba(229,184,64,.4)}
+
+  /* code panel */
+  .code-wrap{position:relative;background:var(--code-bg)}
+  .code-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.05);
+    font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .code-bar .fname{color:var(--ink)}
+  .code-bar .lights{display:flex;gap:6px;margin-right:6px}
+  .code-bar .lights i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .l1{background:#ff5f57}.l2{background:#febc2e}.l3{background:#28c840}
+  .copy-btn{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink);
+    background:var(--panel-2);border:1px solid var(--line);padding:5px 12px;border-radius:7px;cursor:pointer;transition:.15s}
+  .copy-btn:hover{background:var(--teal);color:var(--base);border-color:var(--teal)}
+  .copy-btn.done{background:var(--mint);color:var(--base);border-color:var(--mint)}
+  pre{margin:0;padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#d7e6f0;tab-size:2}
+  pre code{white-space:pre}
+  /* syntax accents */
+  .t-key{color:#7de3d0}.t-str{color:#e5b840}.t-com{color:#5f7d94;font-style:italic}
+  .t-fn{color:#b794f6}.t-num{color:#ff9e64}.t-tag{color:#6cc8ff}.t-attr{color:#e5b840}.t-punc{color:#8fb0c7}
+
+  /* add-next ledger */
+  .ledger{padding:16px 22px 20px;background:var(--base-2);border-top:1px dashed var(--line)}
+  .ledger h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+  .ledger ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+  .ledger li{padding-left:22px;position:relative;font-size:13.5px;color:var(--ink)}
+  .ledger li::before{content:"+";position:absolute;left:0;top:0;color:var(--teal);font-family:var(--mono);font-weight:700}
+  .ledger li b{color:var(--mint);font-weight:600}
+
+  /* callout */
+  .note{border-left:3px solid var(--gold);background:rgba(229,184,64,.06);padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0;font-size:14px}
+  .note b{color:var(--gold)}
+  .warn{border-left-color:var(--red);background:rgba(255,107,107,.07)}
+  .warn b{color:var(--red)}
+
+  /* quick-ref grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0}
+  .cell{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px}
+  .cell .k{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+  .cell .v{font-size:15px;margin-top:6px;color:var(--ink)}
+  .cell .v small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;font-weight:400}
+
+  footer{margin-top:70px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  footer .mono{font-family:var(--mono);font-size:11.5px}
+
+  .disclaimer{font-size:12px;color:var(--muted);background:var(--base-2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:20px}
+
+  @media (max-width:560px){
+    .m-head{flex-wrap:wrap}
+    pre{font-size:11.5px}
+    .topbar nav{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ecg svg{animation:none}.brand .dot{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>EHR&nbsp;BUILD&nbsp;KIT</div>
+    <nav>
+      <a href="#ex1">01 FHIR</a>
+      <a href="#ex2">02 RBAC</a>
+      <a href="#ex3">03 Audit</a>
+      <a href="#ex4">04 Crypto</a>
+      <a href="#ex5">05 SMART</a>
+      <a href="#ex6">06 Portal</a>
+      <a href="#ex7">07 HL7v2</a>
+      <a href="#ex8">08 Costs</a>
+      <a href="#ex9">09 RCM</a>
+      <a href="#ex10">10 Video</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Field guide · derived from the 2026 briefing</div>
+    <h1>Ten things you'll build<br>in a <span class="hl">custom EHR</span>.</h1>
+    <p class="lede">The briefing tells you <em>what</em> to build and what it costs. This kit gives you the <em>how</em> — ten runnable, copy-paste examples that map straight onto the interoperability, security, compliance, and revenue-cycle sections. Learn each one, plug it in, extend it.</p>
+    <div class="hero-meta">
+      <span><b>10</b> modules</span>
+      <span><b>Copy-paste</b> ready</span>
+      <span><b>FHIR R4</b> · HIPAA · SMART</span>
+      <span><b>0</b> dependencies to read</span>
+    </div>
+    <div class="ecg" aria-hidden="true">
+      <svg viewBox="0 0 800 60" preserveAspectRatio="none">
+        <path d="M0,30 L120,30 L135,30 L145,10 L155,50 L165,30 L300,30 L315,30 L325,12 L335,48 L345,30 L520,30 L535,30 L545,8 L555,52 L565,30 L720,30 L800,30"
+          fill="none" stroke="#2ec4b6" stroke-width="2"/>
+        <path d="M800,30 L920,30 L935,30 L945,10 L955,50 L965,30 L1100,30 L1115,30 L1125,12 L1135,48 L1145,30 L1320,30 L1335,30 L1345,8 L1355,52 L1365,30 L1520,30 L1600,30"
+          fill="none" stroke="#2ec4b6" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="kit-head">
+    <h2>The kit</h2><span class="tag">learn · plug · extend</span>
+  </div>
+  <p class="kit-sub">Each module is a self-contained example: a short brief, working code with one-click copy, the briefing section it maps to, and a “+ add next” ledger for the pieces a real build still needs. Nothing here is production-hardened — treat it as a scaffold, not a shortcut past your security review.</p>
+
+  <!-- ============ EX 1 : FHIR resource + client ============ -->
+  <section class="module" id="ex1">
+    <div class="m-head">
+      <div class="m-num">01</div>
+      <div class="m-title">
+        <h3>A FHIR R4 Patient resource + a fetch client</h3>
+        <p>The atom of interoperability. Model a patient the way every other system expects, then read it back over REST.</p>
+        <div class="chips">
+          <span class="chip">interoperability</span>
+          <span class="chip">javascript</span>
+          <span class="chip map">§3.2 · §6.2 FHIR</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">patient.fhir.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-com">// A conformant FHIR R4 "Patient" resource. Adopt these shapes natively</span>
+<span class="t-com">// instead of mapping a proprietary model in later (briefing §6.2 tip #1).</span>
+<span class="t-key">const</span> patient = {
+  resourceType: <span class="t-str">"Patient"</span>,
+  id: <span class="t-str">"pat-0a1b2c"</span>,
+  identifier: [{
+    system: <span class="t-str">"http://hospital.example.org/mrn"</span>,
+    value: <span class="t-str">"MRN-558213"</span>
+  }],
+  active: <span class="t-key">true</span>,
+  name: [{ use: <span class="t-str">"official"</span>, family: <span class="t-str">"Rivera"</span>, given: [<span class="t-str">"Maya"</span>, <span class="t-str">"J"</span>] }],
+  telecom: [{ system: <span class="t-str">"phone"</span>, value: <span class="t-str">"+1-555-0142"</span>, use: <span class="t-str">"mobile"</span> }],
+  gender: <span class="t-str">"female"</span>,
+  birthDate: <span class="t-str">"1988-03-14"</span>,
+  address: [{ city: <span class="t-str">"Austin"</span>, state: <span class="t-str">"TX"</span>, postalCode: <span class="t-str">"78701"</span>, country: <span class="t-str">"US"</span> }]
+};
+
+<span class="t-com">// Read a patient back from any FHIR R4 server (HAPI, Azure, GCP, Medplum…)</span>
+<span class="t-key">async function</span> <span class="t-fn">getPatient</span>(baseUrl, id, token) {
+  <span class="t-key">const</span> res = <span class="t-key">await</span> <span class="t-fn">fetch</span>(<span class="t-str">`</span>${baseUrl}<span class="t-str">/Patient/</span>${id}<span class="t-str">`</span>, {
+    headers: {
+      <span class="t-str">"Accept"</span>: <span class="t-str">"application/fhir+json"</span>,
+      <span class="t-str">"Authorization"</span>: <span class="t-str">`Bearer </span>${token}<span class="t-str">`</span>  <span class="t-com">// SMART token — see §05</span>
+    }
+  });
+  <span class="t-key">if</span> (!res.ok) <span class="t-key">throw new</span> <span class="t-fn">Error</span>(<span class="t-str">`FHIR </span>${res.status}<span class="t-str">`</span>);
+  <span class="t-key">return</span> res.<span class="t-fn">json</span>();
+}
+
+<span class="t-com">// Try it against the public HAPI test server (no auth on the sandbox):</span>
+<span class="t-com">// getPatient("https://hapi.fhir.org/baseR4", "example").then(console.log)</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Validate against the <b>US Core</b> profile, not just base FHIR, so payers and other EHRs accept it.</li>
+        <li>Wrap writes in a <b>Bundle transaction</b> so a patient + encounter + observation commit atomically.</li>
+        <li>Add <b>$validate</b> calls in CI to catch non-conformant resources before they ship.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 2 : RBAC middleware ============ -->
+  <section class="module" id="ex2">
+    <div class="m-head">
+      <div class="m-num gold">02</div>
+      <div class="m-title">
+        <h3>Role-based access control middleware</h3>
+        <p>The Security Rule’s “least privilege, unique user IDs” in ~30 lines. A physician sees charts; billing sees claims; nobody sees everything by default.</p>
+        <div class="chips">
+          <span class="chip">security</span>
+          <span class="chip">node · express</span>
+          <span class="chip map">§3.1 Access control</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">rbac.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-com">// Map roles → allowed actions on resource types. Deny by default.</span>
+<span class="t-key">const</span> POLICY = {
+  physician: { Patient: [<span class="t-str">"read"</span>,<span class="t-str">"write"</span>], Observation: [<span class="t-str">"read"</span>,<span class="t-str">"write"</span>], Claim: [] },
+  nurse:     { Patient: [<span class="t-str">"read"</span>],          Observation: [<span class="t-str">"read"</span>,<span class="t-str">"write"</span>], Claim: [] },
+  billing:   { Patient: [<span class="t-str">"read"</span>],          Observation: [],                Claim: [<span class="t-str">"read"</span>,<span class="t-str">"write"</span>] },
+  patient:   { Patient: [<span class="t-str">"read:self"</span>],     Observation: [<span class="t-str">"read:self"</span>],     Claim: [] }
+};
+
+<span class="t-key">function</span> <span class="t-fn">can</span>(role, resource, action) {
+  <span class="t-key">const</span> allowed = (POLICY[role] && POLICY[role][resource]) || [];
+  <span class="t-key">return</span> allowed.<span class="t-fn">includes</span>(action);
+}
+
+<span class="t-com">// Express guard: attach to any route that touches PHI.</span>
+<span class="t-key">function</span> <span class="t-fn">authorize</span>(resource, action) {
+  <span class="t-key">return</span> (req, res, next) => {
+    <span class="t-key">const</span> role = req.user?.role;               <span class="t-com">// set by your auth layer (§05)</span>
+    <span class="t-key">if</span> (!<span class="t-fn">can</span>(role, resource, action)) {
+      <span class="t-fn">audit</span>({ actor: req.user?.id, action, resource, outcome: <span class="t-str">"DENY"</span> }); <span class="t-com">// §03</span>
+      <span class="t-key">return</span> res.<span class="t-fn">status</span>(<span class="t-num">403</span>).<span class="t-fn">json</span>({ error: <span class="t-str">"Not permitted for your role"</span> });
+    }
+    <span class="t-fn">next</span>();
+  };
+}
+
+<span class="t-com">// app.get("/Claim/:id", authorize("Claim","read"), handler)</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Enforce <b>read:self</b> for the patient role by comparing <code>req.user.patientId</code> to the record owner.</li>
+        <li>Move the policy into <b>OPA / Cedar</b> or database rows once roles outgrow a static map.</li>
+        <li>Add <b>break-glass</b> access — emergency override that logs loudly and notifies a compliance officer.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 3 : Audit log ============ -->
+  <section class="module" id="ex3">
+    <div class="m-head">
+      <div class="m-num mint">03</div>
+      <div class="m-title">
+        <h3>Immutable audit log for every PHI touch</h3>
+        <p>“Audit logs for every record access” is a hard HIPAA requirement. Here’s a tamper-evident, hash-chained entry you can’t quietly edit.</p>
+        <div class="chips">
+          <span class="chip">compliance</span>
+          <span class="chip">node · crypto</span>
+          <span class="chip map">§3.1 Audit logging</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">audit.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-key">const</span> crypto = <span class="t-fn">require</span>(<span class="t-str">"crypto"</span>);
+<span class="t-key">let</span> lastHash = <span class="t-str">"GENESIS"</span>;  <span class="t-com">// persist this per-stream in real use</span>
+
+<span class="t-com">// Each entry chains to the previous hash → any edit breaks the chain.</span>
+<span class="t-key">function</span> <span class="t-fn">audit</span>({ actor, action, resource, recordId, outcome = <span class="t-str">"ALLOW"</span> }) {
+  <span class="t-key">const</span> entry = {
+    ts: <span class="t-key">new</span> <span class="t-fn">Date</span>().<span class="t-fn">toISOString</span>(),
+    actor, action, resource, recordId, outcome,
+    prev: lastHash
+  };
+  entry.hash = crypto.<span class="t-fn">createHash</span>(<span class="t-str">"sha256"</span>)
+    .<span class="t-fn">update</span>(<span class="t-fn">JSON</span>.<span class="t-fn">stringify</span>(entry))
+    .<span class="t-fn">digest</span>(<span class="t-str">"hex"</span>);
+  lastHash = entry.hash;
+  <span class="t-fn">writeAppendOnly</span>(entry);   <span class="t-com">// → WORM bucket / append-only table</span>
+  <span class="t-key">return</span> entry;
+}
+
+<span class="t-com">// Verify the chain hasn't been tampered with.</span>
+<span class="t-key">function</span> <span class="t-fn">verify</span>(entries) {
+  <span class="t-key">let</span> prev = <span class="t-str">"GENESIS"</span>;
+  <span class="t-key">for</span> (<span class="t-key">const</span> e <span class="t-key">of</span> entries) {
+    <span class="t-key">const</span> { hash, ...body } = e;
+    <span class="t-key">const</span> check = crypto.<span class="t-fn">createHash</span>(<span class="t-str">"sha256"</span>)
+      .<span class="t-fn">update</span>(<span class="t-fn">JSON</span>.<span class="t-fn">stringify</span>({ ...body, prev }))
+      .<span class="t-fn">digest</span>(<span class="t-str">"hex"</span>);
+    <span class="t-key">if</span> (check !== hash) <span class="t-key">return</span> { ok: <span class="t-key">false</span>, brokenAt: e.ts };
+    prev = hash;
+  }
+  <span class="t-key">return</span> { ok: <span class="t-key">true</span> };
+}
+
+<span class="t-com">// audit({ actor:"dr.rivera", action:"read", resource:"Patient", recordId:"pat-0a1b2c" })</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Ship entries to <b>write-once storage</b> (S3 Object Lock, immudb) so even an admin can’t rewrite history.</li>
+        <li>Log <b>reads</b>, not just writes — “who looked at this chart” is the question auditors ask most.</li>
+        <li>Add <b>anomaly alerts</b>: same actor opening 200 charts in a minute is a snooping signal.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 4 : Encryption ============ -->
+  <section class="module" id="ex4">
+    <div class="m-head">
+      <div class="m-num violet">04</div>
+      <div class="m-title">
+        <h3>Field-level encryption for ePHI at rest</h3>
+        <p>AES-256 is the briefing’s stated bar for data at rest. Encrypt sensitive fields before they hit the database — authenticated, with a random IV per value.</p>
+        <div class="chips">
+          <span class="chip">security</span>
+          <span class="chip">node · AES-256-GCM</span>
+          <span class="chip map">§3.1 Encryption at rest</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">encrypt.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-key">const</span> crypto = <span class="t-fn">require</span>(<span class="t-str">"crypto"</span>);
+<span class="t-com">// 32-byte key. In production this comes from KMS / Vault, never source.</span>
+<span class="t-key">const</span> KEY = crypto.<span class="t-fn">scryptSync</span>(process.env.PHI_KEY, <span class="t-str">"ehr-salt"</span>, <span class="t-num">32</span>);
+
+<span class="t-key">function</span> <span class="t-fn">encrypt</span>(plaintext) {
+  <span class="t-key">const</span> iv = crypto.<span class="t-fn">randomBytes</span>(<span class="t-num">12</span>);              <span class="t-com">// unique per value</span>
+  <span class="t-key">const</span> c = crypto.<span class="t-fn">createCipheriv</span>(<span class="t-str">"aes-256-gcm"</span>, KEY, iv);
+  <span class="t-key">const</span> enc = <span class="t-fn">Buffer</span>.<span class="t-fn">concat</span>([c.<span class="t-fn">update</span>(plaintext, <span class="t-str">"utf8"</span>), c.<span class="t-fn">final</span>()]);
+  <span class="t-key">const</span> tag = c.<span class="t-fn">getAuthTag</span>();                    <span class="t-com">// integrity check</span>
+  <span class="t-key">return</span> [iv, tag, enc].<span class="t-fn">map</span>(b => b.<span class="t-fn">toString</span>(<span class="t-str">"base64"</span>)).<span class="t-fn">join</span>(<span class="t-str">":"</span>);
+}
+
+<span class="t-key">function</span> <span class="t-fn">decrypt</span>(blob) {
+  <span class="t-key">const</span> [iv, tag, enc] = blob.<span class="t-fn">split</span>(<span class="t-str">":"</span>).<span class="t-fn">map</span>(s => <span class="t-fn">Buffer</span>.<span class="t-fn">from</span>(s, <span class="t-str">"base64"</span>));
+  <span class="t-key">const</span> d = crypto.<span class="t-fn">createDecipheriv</span>(<span class="t-str">"aes-256-gcm"</span>, KEY, iv);
+  d.<span class="t-fn">setAuthTag</span>(tag);
+  <span class="t-key">return</span> d.<span class="t-fn">update</span>(enc, <span class="t-str">undefined</span>, <span class="t-str">"utf8"</span>) + d.<span class="t-fn">final</span>(<span class="t-str">"utf8"</span>);
+}
+
+<span class="t-com">// const ssn = encrypt("123-45-6789");  // store this string</span>
+<span class="t-com">// decrypt(ssn) === "123-45-6789"      // throws if tampered</span></code></pre>
+    </div>
+    <div class="note warn"><b>Don’t ship this key handling.</b> The <code>scryptSync</code> demo key is for learning only. Real ePHI keys live in AWS KMS, Azure Key Vault, or HashiCorp Vault, with rotation and per-tenant scoping. TLS 1.3 covers data <em>in transit</em> — this only covers data <em>at rest</em>.</div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Swap the static key for <b>envelope encryption</b> with a KMS-managed data key per record.</li>
+        <li>Add a <b>key-rotation</b> path that can re-wrap old blobs without downtime.</li>
+        <li>Keep a searchable <b>blind index</b> (HMAC) so you can look up encrypted fields without decrypting them.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 5 : SMART on FHIR OAuth ============ -->
+  <section class="module" id="ex5">
+    <div class="m-head">
+      <div class="m-num">05</div>
+      <div class="m-title">
+        <h3>SMART on FHIR authorization request</h3>
+        <p>The briefing’s tip #2: least-privilege scopes for third-party and patient apps. This is the OAuth2 launch that gets you a scoped bearer token.</p>
+        <div class="chips">
+          <span class="chip">auth</span>
+          <span class="chip">oauth2 · pkce</span>
+          <span class="chip map">§6.2 SMART on FHIR</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">smart-launch.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-com">// Step 1 — build a scoped, PKCE-protected authorize URL.</span>
+<span class="t-com">// Scopes read like sentences: patient/Observation.read = "this patient's labs, read-only".</span>
+<span class="t-key">async function</span> <span class="t-fn">beginSmartLaunch</span>(authUrl, clientId, redirectUri) {
+  <span class="t-key">const</span> verifier = <span class="t-fn">rand</span>(<span class="t-num">64</span>);
+  <span class="t-key">const</span> challenge = <span class="t-key">await</span> <span class="t-fn">sha256url</span>(verifier);
+  <span class="t-fn">sessionStorage</span>.<span class="t-fn">setItem</span>(<span class="t-str">"pkce"</span>, verifier);
+
+  <span class="t-key">const</span> p = <span class="t-key">new</span> <span class="t-fn">URLSearchParams</span>({
+    response_type: <span class="t-str">"code"</span>,
+    client_id:     clientId,
+    redirect_uri:  redirectUri,
+    scope:         <span class="t-str">"openid fhirUser launch/patient patient/Patient.read patient/Observation.read"</span>,
+    aud:           <span class="t-str">"https://fhir.example.org/r4"</span>,
+    state:         <span class="t-fn">rand</span>(<span class="t-num">16</span>),
+    code_challenge: challenge,
+    code_challenge_method: <span class="t-str">"S256"</span>
+  });
+  location.href = <span class="t-str">`</span>${authUrl}<span class="t-str">?</span>${p}<span class="t-str">`</span>;
+}
+
+<span class="t-com">// Step 2 — exchange the returned ?code= for a token (server-side is safer).</span>
+<span class="t-key">async function</span> <span class="t-fn">exchange</span>(tokenUrl, code, clientId, redirectUri) {
+  <span class="t-key">const</span> res = <span class="t-key">await</span> <span class="t-fn">fetch</span>(tokenUrl, {
+    method: <span class="t-str">"POST"</span>,
+    headers: { <span class="t-str">"Content-Type"</span>: <span class="t-str">"application/x-www-form-urlencoded"</span> },
+    body: <span class="t-key">new</span> <span class="t-fn">URLSearchParams</span>({
+      grant_type: <span class="t-str">"authorization_code"</span>, code, client_id: clientId,
+      redirect_uri: redirectUri, code_verifier: <span class="t-fn">sessionStorage</span>.<span class="t-fn">getItem</span>(<span class="t-str">"pkce"</span>)
+    })
+  });
+  <span class="t-key">return</span> res.<span class="t-fn">json</span>();  <span class="t-com">// { access_token, patient, scope, expires_in }</span>
+}
+
+<span class="t-key">const</span> <span class="t-fn">rand</span> = n => <span class="t-fn">btoa</span>(<span class="t-fn">String</span>.<span class="t-fn">fromCharCode</span>(...crypto.<span class="t-fn">getRandomValues</span>(<span class="t-key">new</span> <span class="t-fn">Uint8Array</span>(n)))).<span class="t-fn">replace</span>(/[^a-z0-9]/gi,<span class="t-str">""</span>);
+<span class="t-key">async function</span> <span class="t-fn">sha256url</span>(v){<span class="t-key">const</span> h=<span class="t-key">await</span> crypto.subtle.<span class="t-fn">digest</span>(<span class="t-str">"SHA-256"</span>,<span class="t-key">new</span> <span class="t-fn">TextEncoder</span>().<span class="t-fn">encode</span>(v));<span class="t-key">return</span> <span class="t-fn">btoa</span>(<span class="t-fn">String</span>.<span class="t-fn">fromCharCode</span>(...<span class="t-key">new</span> <span class="t-fn">Uint8Array</span>(h))).<span class="t-fn">replace</span>(/\+/g,<span class="t-str">"-"</span>).<span class="t-fn">replace</span>(/\//g,<span class="t-str">"_"</span>).<span class="t-fn">replace</span>(/=+$/,<span class="t-str">""</span>);}</code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Do the token exchange <b>server-side</b> so the client secret never reaches the browser.</li>
+        <li>Honor the <b>granular v2 scopes</b> (<code>patient/Observation.rs</code>) for finer read/search control.</li>
+        <li>Feed the returned <code>patient</code> context straight into the <b>RBAC read:self</b> check from §02.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 6 : Patient portal component ============ -->
+  <section class="module" id="ex6">
+    <div class="m-head">
+      <div class="m-num gold">06</div>
+      <div class="m-title">
+        <h3>Patient-portal results card (React)</h3>
+        <p>A core feature from the briefing: secure patient access to results. A small, accessible component that renders lab Observations with reference-range flags.</p>
+        <div class="chips">
+          <span class="chip">frontend</span>
+          <span class="chip">react</span>
+          <span class="chip map">§2 Core · Patient portal</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">ResultsCard.jsx</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-key">import</span> { useState, useEffect } <span class="t-key">from</span> <span class="t-str">"react"</span>;
+
+<span class="t-com">// Renders FHIR Observation results with a plain-language status.</span>
+<span class="t-key">export default function</span> <span class="t-fn">ResultsCard</span>({ fetchObservations }) {
+  <span class="t-key">const</span> [rows, setRows] = <span class="t-fn">useState</span>([]);
+  <span class="t-key">const</span> [state, setState] = <span class="t-fn">useState</span>(<span class="t-str">"loading"</span>);
+
+  <span class="t-fn">useEffect</span>(() => {
+    <span class="t-fn">fetchObservations</span>()
+      .<span class="t-fn">then</span>(obs => { <span class="t-fn">setRows</span>(obs); <span class="t-fn">setState</span>(<span class="t-str">"ready"</span>); })
+      .<span class="t-fn">catch</span>(() => <span class="t-fn">setState</span>(<span class="t-str">"error"</span>));
+  }, []);
+
+  <span class="t-key">if</span> (state === <span class="t-str">"loading"</span>) <span class="t-key">return</span> &lt;p&gt;Loading your results…&lt;/p&gt;;
+  <span class="t-key">if</span> (state === <span class="t-str">"error"</span>)   <span class="t-key">return</span> &lt;p role=<span class="t-str">"alert"</span>&gt;We couldn't load results. Try again.&lt;/p&gt;;
+  <span class="t-key">if</span> (!rows.length)         <span class="t-key">return</span> &lt;p&gt;No results posted yet.&lt;/p&gt;;
+
+  <span class="t-key">return</span> (
+    &lt;<span class="t-tag">ul</span> <span class="t-attr">className</span>=<span class="t-str">"results"</span>&gt;
+      {rows.<span class="t-fn">map</span>(o =&gt; {
+        <span class="t-key">const</span> v = o.valueQuantity;
+        <span class="t-key">const</span> flag = <span class="t-fn">interpret</span>(o);   <span class="t-com">// "normal" | "high" | "low"</span>
+        <span class="t-key">return</span> (
+          &lt;<span class="t-tag">li</span> <span class="t-attr">key</span>={o.id} <span class="t-attr">data-flag</span>={flag}&gt;
+            &lt;<span class="t-tag">strong</span>&gt;{o.code?.text}&lt;/<span class="t-tag">strong</span>&gt;
+            &lt;<span class="t-tag">span</span>&gt;{v?.value} {v?.unit}&lt;/<span class="t-tag">span</span>&gt;
+            &lt;<span class="t-tag">em</span>&gt;{flag === <span class="t-str">"normal"</span> ? <span class="t-str">"In range"</span> : <span class="t-str">`Flagged </span>${flag}<span class="t-str">`</span>}&lt;/<span class="t-tag">em</span>&gt;
+          &lt;/<span class="t-tag">li</span>&gt;
+        );
+      })}
+    &lt;/<span class="t-tag">ul</span>&gt;
+  );
+}
+
+<span class="t-key">function</span> <span class="t-fn">interpret</span>(o) {
+  <span class="t-key">const</span> code = o.interpretation?.[<span class="t-num">0</span>]?.coding?.[<span class="t-num">0</span>]?.code;  <span class="t-com">// H | L | N</span>
+  <span class="t-key">return</span> code === <span class="t-str">"H"</span> ? <span class="t-str">"high"</span> : code === <span class="t-str">"L"</span> ? <span class="t-str">"low"</span> : <span class="t-str">"normal"</span>;
+}</code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Never show a raw value without its <b>reference range</b> and an explainer — patients misread bare numbers.</li>
+        <li>Gate sensitive results (genetics, mental health) behind a <b>provider-release</b> step per policy.</li>
+        <li>Add <b>keyboard focus</b> styles and ARIA live regions so the card is accessible by default.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 7 : HL7 v2 parse ============ -->
+  <section class="module" id="ex7">
+    <div class="m-head">
+      <div class="m-num mint">07</div>
+      <div class="m-title">
+        <h3>Parse a legacy HL7 v2 ADT message</h3>
+        <p>The briefing keeps an HL7 v2 bridge for legacy hospital feeds. Most real integrations still start here — pipe-delimited messages from admit/discharge/transfer systems.</p>
+        <div class="chips">
+          <span class="chip">interoperability</span>
+          <span class="chip">javascript</span>
+          <span class="chip map">§6 · Mirth / HL7 v2</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">hl7v2.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-com">// A raw ADT^A01 (patient admit). Segments split on \r, fields on |.</span>
+<span class="t-key">const</span> raw = [
+  <span class="t-str">"MSH|^~\\&|ADT|HOSP|EHR|DEST|20260809||ADT^A01|MSG0001|P|2.5"</span>,
+  <span class="t-str">"PID|1||MRN-558213^^^HOSP||Rivera^Maya^J||19880314|F|||123 Main St^^Austin^TX^78701"</span>,
+  <span class="t-str">"PV1|1|I|ICU^12^01||||1234^Chen^Amy|||MED"</span>
+].<span class="t-fn">join</span>(<span class="t-str">"\r"</span>);
+
+<span class="t-key">function</span> <span class="t-fn">parseHL7</span>(msg) {
+  <span class="t-key">const</span> segs = msg.<span class="t-fn">split</span>(<span class="t-str">"\r"</span>).<span class="t-fn">map</span>(s => s.<span class="t-fn">split</span>(<span class="t-str">"|"</span>));
+  <span class="t-key">const</span> pid = segs.<span class="t-fn">find</span>(s => s[<span class="t-num">0</span>] === <span class="t-str">"PID"</span>);
+  <span class="t-key">const</span> [family, given] = (pid[<span class="t-num">5</span>] || <span class="t-str">""</span>).<span class="t-fn">split</span>(<span class="t-str">"^"</span>);
+  <span class="t-key">const</span> dob = pid[<span class="t-num">7</span>];  <span class="t-com">// YYYYMMDD</span>
+  <span class="t-key">return</span> {                 <span class="t-com">// → shape it toward the FHIR Patient in §01</span>
+    mrn: (pid[<span class="t-num">3</span>] || <span class="t-str">""</span>).<span class="t-fn">split</span>(<span class="t-str">"^"</span>)[<span class="t-num">0</span>],
+    name: { family, given },
+    birthDate: <span class="t-str">`</span>${dob.<span class="t-fn">slice</span>(<span class="t-num">0</span>,<span class="t-num">4</span>)}<span class="t-str">-</span>${dob.<span class="t-fn">slice</span>(<span class="t-num">4</span>,<span class="t-num">6</span>)}<span class="t-str">-</span>${dob.<span class="t-fn">slice</span>(<span class="t-num">6</span>,<span class="t-num">8</span>)}<span class="t-str">`</span>,
+    sex: pid[<span class="t-num">8</span>]
+  };
+}
+
+<span class="t-com">// parseHL7(raw)</span>
+<span class="t-com">// → { mrn:"MRN-558213", name:{family:"Rivera",given:"Maya"}, birthDate:"1988-03-14", sex:"F" }</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Use a real parser (<b>node-hl7-complete</b>, or route through <b>Mirth Connect</b>) — production HL7 has repeating fields and escapes.</li>
+        <li>Map v2 codes to FHIR with a <b>terminology service</b>, don’t hand-map gender/status forever.</li>
+        <li>Return an <b>ACK</b> message so the sending system knows the feed was received.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 8 : Cost estimator ============ -->
+  <section class="module" id="ex8">
+    <div class="m-head">
+      <div class="m-num violet">08</div>
+      <div class="m-title">
+        <h3>Interactive build-cost estimator</h3>
+        <p>Turn the briefing’s cost ranges into a live tool. Toggle scope and watch the estimate move — the same figures from §5, made playable.</p>
+        <div class="chips">
+          <span class="chip">tool</span>
+          <span class="chip">vanilla js</span>
+          <span class="chip map">§5 Cost drivers</span>
+        </div>
+      </div>
+    </div>
+    <!-- live widget -->
+    <div style="padding:22px 22px 8px">
+      <div id="estimator"></div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">estimator.js — the logic behind the widget above</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-com">// Cost ranges lifted straight from the 2026 briefing (§5). Planning</span>
+<span class="t-com">// assumptions, not quotes — validate against real vendor bids.</span>
+<span class="t-key">const</span> BASE = { min: <span class="t-num">50000</span>, max: <span class="t-num">100000</span> };     <span class="t-com">// core MVP</span>
+<span class="t-key">const</span> ADD = {
+  compliance:  { min: <span class="t-num">20000</span>, max: <span class="t-num">50000</span> },
+  fhir:        { min: <span class="t-num">15000</span>, max: <span class="t-num">40000</span> },
+  ai:          { min: <span class="t-num">30000</span>, max: <span class="t-num">100000</span> },
+  integration: { min: <span class="t-num">5000</span>,  max: <span class="t-num">20000</span> }   <span class="t-com">// per integration</span>
+};
+
+<span class="t-key">function</span> <span class="t-fn">estimate</span>({ compliance, fhir, ai, integrations = <span class="t-num">0</span> }) {
+  <span class="t-key">let</span> min = BASE.min, max = BASE.max;
+  <span class="t-key">if</span> (compliance) { min += ADD.compliance.min; max += ADD.compliance.max; }
+  <span class="t-key">if</span> (fhir)       { min += ADD.fhir.min;       max += ADD.fhir.max; }
+  <span class="t-key">if</span> (ai)         { min += ADD.ai.min;         max += ADD.ai.max; }
+  min += integrations * ADD.integration.min;
+  max += integrations * ADD.integration.max;
+  <span class="t-key">const</span> annualMaint = [<span class="t-fn">Math</span>.<span class="t-fn">round</span>(min*<span class="t-num">.15</span>), <span class="t-fn">Math</span>.<span class="t-fn">round</span>(max*<span class="t-num">.25</span>)]; <span class="t-com">// 15–25%</span>
+  <span class="t-key">return</span> { build: [min, max], annualMaint };
+}
+
+<span class="t-com">// estimate({ compliance:true, fhir:true, ai:false, integrations:2 })</span>
+<span class="t-com">// → { build:[95000, 230000], annualMaint:[14250, 57500] }</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Layer in <b>regional rates</b> from §5 (US $100–200/hr vs nearshore) to convert dollars into a timeline.</li>
+        <li>Add <b>hosting</b> ($1–5K/mo) and the <b>ONC certification</b> 3–6 month schedule dependency.</li>
+        <li>Export the estimate to the <b>Excel model</b> your finance team already reviews.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 9 : RCM claim scrubbing ============ -->
+  <section class="module" id="ex9">
+    <div class="m-head">
+      <div class="m-num">09</div>
+      <div class="m-title">
+        <h3>Claim scrubber — catch denials before you submit</h3>
+        <p>Revenue cycle management from the briefing: “automated claim scrubbing, denial management.” A rules engine that flags the errors payers reject <em>before</em> the claim leaves the building.</p>
+        <div class="chips">
+          <span class="chip">revenue cycle</span>
+          <span class="chip">javascript</span>
+          <span class="chip map">§2 Advanced · RCM</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">claim-scrubber.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-com">// A claim scrubber is just a set of rules run before submission.</span>
+<span class="t-com">// Each rule returns null (pass) or a { code, msg, severity } denial risk.</span>
+<span class="t-key">const</span> RULES = [
+  <span class="t-com">// Missing or malformed ICD-10 diagnosis</span>
+  c => c.diagnoses?.length ? <span class="t-key">null</span>
+     : { code: <span class="t-str">"MISSING_DX"</span>, msg: <span class="t-str">"No ICD-10 diagnosis on claim"</span>, severity: <span class="t-str">"block"</span> },
+
+  <span class="t-com">// CPT must be 5 digits; a common typo-driven denial</span>
+  c => /^\d{5}$/.<span class="t-fn">test</span>(c.cpt || <span class="t-str">""</span>) ? <span class="t-key">null</span>
+     : { code: <span class="t-str">"BAD_CPT"</span>, msg: <span class="t-str">`CPT "</span>${c.cpt}<span class="t-str">" is not a valid 5-digit code`</span>, severity: <span class="t-str">"block"</span> },
+
+  <span class="t-com">// Payer requires prior auth for this service but none attached</span>
+  c => (c.requiresAuth && !c.authNumber)
+     ? { code: <span class="t-str">"NO_AUTH"</span>, msg: <span class="t-str">"Service needs prior authorization"</span>, severity: <span class="t-str">"block"</span> } : <span class="t-key">null</span>,
+
+  <span class="t-com">// Units look implausible — soft warning, not a hard block</span>
+  c => (c.units > <span class="t-num">50</span>)
+     ? { code: <span class="t-str">"HIGH_UNITS"</span>, msg: <span class="t-str">`Units=</span>${c.units}<span class="t-str"> — verify before submit`</span>, severity: <span class="t-str">"warn"</span> } : <span class="t-key">null</span>,
+
+  <span class="t-com">// Stale claim: timely-filing windows are a top denial reason</span>
+  c => (<span class="t-fn">daysSince</span>(c.dateOfService) > <span class="t-num">90</span>)
+     ? { code: <span class="t-str">"TIMELY_FILING"</span>, msg: <span class="t-str">"Past 90-day filing window for many payers"</span>, severity: <span class="t-str">"warn"</span> } : <span class="t-key">null</span>
+];
+
+<span class="t-key">function</span> <span class="t-fn">scrub</span>(claim) {
+  <span class="t-key">const</span> findings = RULES.<span class="t-fn">map</span>(r => <span class="t-fn">r</span>(claim)).<span class="t-fn">filter</span>(<span class="t-fn">Boolean</span>);
+  <span class="t-key">const</span> blocked = findings.<span class="t-fn">some</span>(f => f.severity === <span class="t-str">"block"</span>);
+  <span class="t-key">return</span> { clean: findings.length === <span class="t-num">0</span>, submit: !blocked, findings };
+}
+
+<span class="t-key">const</span> <span class="t-fn">daysSince</span> = d => (<span class="t-fn">Date</span>.<span class="t-fn">now</span>() - <span class="t-key">new</span> <span class="t-fn">Date</span>(d)) / <span class="t-num">86400000</span>;
+
+<span class="t-com">// scrub({ cpt:"99213", diagnoses:["E11.9"], units:1, dateOfService:"2026-08-01",</span>
+<span class="t-com">//         requiresAuth:true, authNumber:null })</span>
+<span class="t-com">// → { clean:false, submit:false, findings:[{ code:"NO_AUTH", severity:"block" }] }</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Load real <b>payer edit rules</b> (NCCI, LCD/NCD) instead of hand-written checks — they change constantly.</li>
+        <li>Feed blocks into a <b>work queue</b> so billing staff fix and resubmit, closing the denial-management loop.</li>
+        <li>Track a <b>clean-claim rate</b> KPI over time — it’s the number that proves the scrubber pays for itself.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ EX 10 : Telehealth session token ============ -->
+  <section class="module" id="ex10">
+    <div class="m-head">
+      <div class="m-num gold">10</div>
+      <div class="m-title">
+        <h3>Telehealth session token + auto-documentation hook</h3>
+        <p>The briefing’s telehealth feature: “embedded video with automatic session documentation.” Mint a short-lived, single-visit token, then write the encounter back to FHIR when the call ends.</p>
+        <div class="chips">
+          <span class="chip">telehealth</span>
+          <span class="chip">node · jwt</span>
+          <span class="chip map">§2 Advanced · Telehealth</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="lights"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span><span class="fname">telehealth.js</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><code><span class="t-key">const</span> jwt = <span class="t-fn">require</span>(<span class="t-str">"jsonwebtoken"</span>);
+
+<span class="t-com">// Mint a token scoped to ONE encounter, expiring in 30 min.</span>
+<span class="t-com">// Neither party can reuse it for a different visit or after it ends.</span>
+<span class="t-key">function</span> <span class="t-fn">mintVisitToken</span>({ encounterId, userId, role }) {
+  <span class="t-key">return</span> jwt.<span class="t-fn">sign</span>(
+    { sub: userId, role, enc: encounterId, scope: <span class="t-str">"telehealth:join"</span> },
+    process.env.VISIT_SECRET,                 <span class="t-com">// from Vault/KMS, not source</span>
+    { expiresIn: <span class="t-str">"30m"</span>, audience: <span class="t-str">"video-service"</span> }
+  );
+}
+
+<span class="t-com">// Verify on join. RBAC from §02 still applies on top of this.</span>
+<span class="t-key">function</span> <span class="t-fn">verifyJoin</span>(token, encounterId) {
+  <span class="t-key">const</span> claims = jwt.<span class="t-fn">verify</span>(token, process.env.VISIT_SECRET, { audience: <span class="t-str">"video-service"</span> });
+  <span class="t-key">if</span> (claims.enc !== encounterId) <span class="t-key">throw new</span> <span class="t-fn">Error</span>(<span class="t-str">"Token is for a different visit"</span>);
+  <span class="t-fn">audit</span>({ actor: claims.sub, action: <span class="t-str">"join"</span>, resource: <span class="t-str">"Encounter"</span>, recordId: encounterId }); <span class="t-com">// §03</span>
+  <span class="t-key">return</span> claims;
+}
+
+<span class="t-com">// When the call ends, write the visit back as a FHIR Encounter (§01).</span>
+<span class="t-key">async function</span> <span class="t-fn">closeVisit</span>({ encounterId, patientId, start, end, note }) {
+  <span class="t-key">const</span> encounter = {
+    resourceType: <span class="t-str">"Encounter"</span>,
+    id: encounterId,
+    status: <span class="t-str">"finished"</span>,
+    class: { code: <span class="t-str">"VR"</span>, display: <span class="t-str">"virtual"</span> },   <span class="t-com">// telehealth</span>
+    subject: { reference: <span class="t-str">`Patient/</span>${patientId}<span class="t-str">`</span> },
+    period: { start, end },
+    reasonCode: [{ text: note }]                  <span class="t-com">// stub for the NLP note (§7)</span>
+  };
+  <span class="t-key">return</span> <span class="t-fn">saveToFhir</span>(encounter);   <span class="t-com">// POST /Encounter</span>
+}
+
+<span class="t-com">// const t = mintVisitToken({ encounterId:"enc-991", userId:"dr.rivera", role:"physician" })</span></code></pre>
+    </div>
+    <div class="ledger">
+      <h4>+ Add next</h4>
+      <ul>
+        <li>Bind the token to a <b>WebRTC / SDK room</b> (Twilio, Daily, Vonage) so the video layer trusts the same claim.</li>
+        <li>Pipe the transcript through the <b>ambient NLP</b> step (§7) to auto-draft the visit note, not just a stub.</li>
+        <li>Capture <b>consent to record</b> and store it on the Encounter — a per-state telehealth requirement.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note"><b>How to use this kit.</b> Read a module top-to-bottom, hit <em>Copy</em>, drop it into a scratch file, and run it. The “+ add next” list is your backlog for turning the scaffold into something a security review would pass. Modules cross-reference each other — §02 calls §03, §05 feeds §02, §10 writes back through §01 and §03 — so they compose into a thin end-to-end slice.</div>
+
+  <div class="kit-head" style="margin-top:48px">
+    <h2>One-screen reference</h2><span class="tag">the numbers</span>
+  </div>
+  <p class="kit-sub">The planning anchors from the briefing, kept where you can grab them while you build.</p>
+  <div class="grid">
+    <div class="cell"><div class="k">Basic MVP</div><div class="v">$50K – $100K<small>Core features only</small></div></div>
+    <div class="cell"><div class="k">Mid-range</div><div class="v">$100K – $250K<small>Feature-complete build</small></div></div>
+    <div class="cell"><div class="k">Enterprise</div><div class="v">$250K – $500K+<small>Full platform</small></div></div>
+    <div class="cell"><div class="k">Timeline</div><div class="v">9 – 18 months<small>Kickoff → go-live</small></div></div>
+    <div class="cell"><div class="k">Maintenance</div><div class="v">15 – 25% / yr<small>Of initial build cost</small></div></div>
+    <div class="cell"><div class="k">FHIR layer</div><div class="v">+$15K – $40K<small>Interoperability API</small></div></div>
+    <div class="cell"><div class="k">Compliance</div><div class="v">+$20K – $50K<small>Encryption · audit · RBAC</small></div></div>
+    <div class="cell"><div class="k">AI layer</div><div class="v">+$30K – $100K<small>Models + training data</small></div></div>
+  </div>
+
+  <div class="disclaimer">
+    <b>Scope &amp; safety note.</b> These examples are teaching scaffolds meant to illustrate the concepts in the briefing — they are not production-ready and have not been through a security review, penetration test, or HIPAA risk assessment. Real ePHI systems need managed key infrastructure, a signed cloud BAA, hardened auth, and validated audit storage. The cost figures are the briefing’s planning assumptions, not verified market quotes. Treat this page as a starting point for your engineers, not a compliance shortcut.
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">EHR BUILD KIT · 10 modules · derived from the 2026 briefing</span>
+    <span class="mono">FHIR R4 · HIPAA · SMART · HL7 v2 · RCM · Telehealth</span>
+  </div>
+</footer>
+
+<script>
+  // ---- copy to clipboard ----
+  function copyCode(btn){
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(()=>{
+      const old = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('done');
+      setTimeout(()=>{ btn.textContent = old; btn.classList.remove('done'); }, 1400);
+    }).catch(()=>{ btn.textContent='Press Ctrl+C'; });
+  }
+
+  // ---- live cost estimator (module 08) ----
+  (function(){
+    const BASE = { min:50000, max:100000 };
+    const ADD = {
+      compliance:{min:20000,max:50000},
+      fhir:{min:15000,max:40000},
+      ai:{min:30000,max:100000},
+      integration:{min:5000,max:20000}
+    };
+    const state = { compliance:true, fhir:true, ai:false, integrations:2 };
+    const fmt = n => '$' + n.toLocaleString('en-US');
+
+    function estimate(){
+      let min=BASE.min, max=BASE.max;
+      if(state.compliance){min+=ADD.compliance.min;max+=ADD.compliance.max;}
+      if(state.fhir){min+=ADD.fhir.min;max+=ADD.fhir.max;}
+      if(state.ai){min+=ADD.ai.min;max+=ADD.ai.max;}
+      min+=state.integrations*ADD.integration.min;
+      max+=state.integrations*ADD.integration.max;
+      return { build:[min,max], maint:[Math.round(min*.15),Math.round(max*.25)] };
+    }
+
+    const root = document.getElementById('estimator');
+    const toggles = [
+      ['compliance','Compliance architecture','+$20–50K'],
+      ['fhir','FHIR interoperability layer','+$15–40K'],
+      ['ai','AI / ML layer','+$30–100K']
+    ];
+
+    root.innerHTML = `
+      <div style="display:grid;gap:10px;margin-bottom:16px">
+        ${toggles.map(([k,label,hint])=>`
+          <label style="display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+            border-radius:10px;padding:11px 14px;cursor:pointer;font-size:14px">
+            <input type="checkbox" data-k="${k}" ${state[k]?'checked':''} style="width:18px;height:18px;accent-color:var(--teal);cursor:pointer">
+            <span style="flex:1">${label}</span>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--gold)">${hint}</span>
+          </label>`).join('')}
+        <label style="display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+          border-radius:10px;padding:11px 14px;font-size:14px">
+          <span style="flex:1">Third-party integrations</span>
+          <input type="range" id="intRange" min="0" max="8" value="${state.integrations}" style="accent-color:var(--teal);flex:1;max-width:180px">
+          <span id="intVal" style="font-family:var(--mono);font-size:13px;color:var(--mint);min-width:18px;text-align:right">${state.integrations}</span>
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="background:linear-gradient(180deg,var(--panel-2),var(--base-2));border:1px solid var(--teal);border-radius:12px;padding:16px">
+          <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Estimated build</div>
+          <div id="buildOut" style="font-family:var(--display);font-size:26px;font-weight:700;margin-top:6px;color:var(--mint)"></div>
+        </div>
+        <div style="background:linear-gradient(180deg,var(--panel-2),var(--base-2));border:1px solid var(--line);border-radius:12px;padding:16px">
+          <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Annual maintenance</div>
+          <div id="maintOut" style="font-family:var(--display);font-size:26px;font-weight:700;margin-top:6px;color:var(--gold)"></div>
+        </div>
+      </div>`;
+
+    function render(){
+      const e = estimate();
+      root.querySelector('#buildOut').textContent = fmt(e.build[0]) + ' – ' + fmt(e.build[1]);
+      root.querySelector('#maintOut').textContent = fmt(e.maint[0]) + ' – ' + fmt(e.maint[1]);
+    }
+    root.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change', ()=>{ state[cb.dataset.k]=cb.checked; render(); });
+    });
+    const range = root.querySelector('#intRange');
+    range.addEventListener('input', ()=>{
+      state.integrations = +range.value;
+      root.querySelector('#intVal').textContent = range.value;
+      render();
+    });
+    render();
+  })();
+</script>
+</body>
+</html>
